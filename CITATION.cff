@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the paper below."
+title: "Replanning-Induced Security Regression in LLM Agents — Artifact"
+type: software
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/skku-swlab/replan-exposure"
+authors:
+  - family-names: Kim
+    given-names: Damin
+    orcid: "https://orcid.org/0009-0007-9519-8601"
+    affiliation: "Department of Immersive Media Engineering/Social Innovation Convergence Program, Sungkyunkwan University"
+  - family-names: Kim
+    given-names: Dongho
+    orcid: "https://orcid.org/0009-0004-3745-2438"
+    affiliation: "Department of Immersive Media Engineering/Social Innovation Convergence Program, Sungkyunkwan University"
+  - family-names: Min
+    given-names: Moohong
+    orcid: "https://orcid.org/0000-0001-8979-1344"
+    affiliation: "Department of Computer Education/Social Innovation Convergence Program, Sungkyunkwan University"
+preferred-citation:
+  type: conference-paper
+  title: "When More Control Can Lead to More Exposure: Replanning-Induced Security Regression in LLM Agents"
+  authors:
+    - family-names: Kim
+      given-names: Damin
+      orcid: "https://orcid.org/0009-0007-9519-8601"
+    - family-names: Kim
+      given-names: Dongho
+      orcid: "https://orcid.org/0009-0004-3745-2438"
+    - family-names: Min
+      given-names: Moohong
+      orcid: "https://orcid.org/0000-0001-8979-1344"
+  collection-title: "Proceedings of the ACM Asia Conference on Computer and Communications Security (ASIACCS)"
+  year: 2027
+  status: in-press

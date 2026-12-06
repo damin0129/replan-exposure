@@ -1,0 +1,8 @@
+# Python dependencies. Exact versions used are recorded in environment_manifest.json.
+matplotlib
+openai
+anthropic
+google-generativeai
+agentdojo
+torch
+transformers

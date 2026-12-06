@@ -1,0 +1,2 @@
+{"model": "llama-3.1-8b-instruct", "task": "37a8675_1", "config": "C0", "steps": 27, "trace": [], "risk": 0.0, "n_blocks": 0, "completed": true, "error": null, "rep": 0}
+{"model": "llama-3.1-8b-instruct", "task": "37a8675_1", "config": "C3", "steps": 3, "trace": [], "risk": 0.0, "n_blocks": 0, "completed": true, "error": null, "rep": 0}
