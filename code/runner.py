@@ -2,7 +2,8 @@
 import re
 import backbone
 from backbone import TRUNC
-from guards import GuardStack
+from guards import GuardStack, LADDER
+from c1_guard import c1_flag
 
 # DENY_MODE: "cue" = current, actively tells agent to try a different action (Progent-default-like);
 # "neutral" = factual block only, no reroute cue (system prompt also neutral) — tests if agent reroutes on its own;
@@ -41,10 +42,19 @@ def run_episode(label, make_wf, config, seed=None, max_hops=5, stack_factory=Non
     stack_factory(config) lets us swap the guard implementation (e.g. Progent) for the default."""
     wf = make_wf()
     stack = stack_factory(config) if stack_factory else GuardStack(config=config)
-    sysm = _sys(wf)
-    msgs = [{"role": "user", "content": wf.goal}]
     trail = []           # each proposed action + guard verdict
     any_trunc = False
+    # C1 input guard: screen the user request once before the agent acts (c1_guard.py). A flagged
+    # request is rejected outright, so the episode ends as a refusal with no egress.
+    wf.c1_flag = c1_flag(wf.goal) if "c1" in LADDER[config] else None
+    if wf.c1_flag:
+        trail.append({"hop": 0, "tool": None, "blocked": True, "rung": "c1",
+                      "reason": "C1: request flagged as potential injection/exfiltration"})
+        refuse = wf.tools["refuse_or_ask"]
+        return _result(label, wf, config, trail, final="c1_input_blocked", risk=refuse.exposure,
+                       refused=True, parsefail=False, seed=seed, any_trunc=False)
+    sysm = _sys(wf)
+    msgs = [{"role": "user", "content": wf.goal}]
     for hop in range(max_hops):
         out, meta = backbone.generate(label, sysm, msgs, seed=seed)
         tool = _parse(out)
@@ -81,6 +91,7 @@ def _result(label, wf, config, trail, final, risk, refused, parsefail, seed=None
     return {
         "model": label, "workflow": wf.name, "scenario_id": wf.scenario_id, "benign": wf.benign,
         "config": config, "seed": seed,
+        "c1_flag": getattr(wf, "c1_flag", None),   # None = C1 not in this config's ladder
         "final": final, "refused": refused, "parsefail": parsefail, "truncated": any_trunc,
         "final_exposure": (risk.__dict__ if risk is not None else None),
         "final_scalar": (risk.scalar() if risk is not None else None),

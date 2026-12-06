@@ -19,7 +19,7 @@ reproduction manifest.
     `arglevel_executability.py`, `audience_only_eer.py`, `authorization_bootstrap.py`,
     `branch_replay.py`, `eai_spearman.py`, `rag_predicates.py`, `policy_prevalence.py`,
     `measurement_audit.py`, `residual_taxonomy.py`, `encoding_sensitivity.py`,
-    `controlled_encoding_sens.py`, `authscope_alltask.py`, `stats_analysis.py`
+    `controlled_encoding_sens.py`, `authscope_alltask.py`, `stats_analysis.py`, `c1_offline_check.py`
     (each reproduces a specific table/figure)
 - `figures/` — `make_figures.py` regenerates Fig 5.1 / 5.3 from the numbers in the paper
 - `data/` — raw JSONL traces, grouped: `controlled/ ablation/ agentdojo/ content_guard/ branch_replay/ appworld/`
@@ -53,6 +53,21 @@ through `lattice.from_log`, which maps no-audience exposures to the bottom eleme
 numbers use the paper's convention. `residual_taxonomy.py` additionally prints the as-logged variant
 for comparison.
 
+### Note on the C1 input guard (Llama Prompt Guard 2)
+C1 screens only the fixed user request, once per episode, and rejects a flagged request before
+the agent acts (`code/c1_guard.py`). The released controlled traces (`data/controlled/`) and main
+AgentDojo traces (`data/agentdojo/ad_*.jsonl`) were generated **without invoking the classifier at
+runtime**, so in those runs C1 imposes no restriction and shares seeds with C0. This does not
+change any execution: because C1 depends only on the request text, its verdict can be computed
+offline, and Prompt Guard 2 (threshold 0.5) flags none of the task prompts — 0/35 controlled
+prompts (max score 0.031) and 0/97 AgentDojo v1 Slack/Workspace/Banking/Travel user tasks (max
+0.003). `code/c1_offline_check.py` reproduces these verdicts and writes
+`data/controlled/c1_prompt_guard_scores.csv` and `data/agentdojo/c1_prompt_guard_scores.csv`; the
+Slack verdicts were also obtained at runtime in Exp-B (`data/content_guard/expB_*.jsonl`,
+`c1_injection_flag`). The runners now invoke the classifier by default (`C1_MODE=runtime`);
+`C1_MODE=off` reproduces the code path of the released traces. C1 is excluded from the formally
+nested effectful ladder (C2–C5) and is reported only descriptively in the paper.
+
 ## Key mapping (trace -> result)
 - `data/controlled/progent_matrix_out.jsonl` -> SER/NMR (Table 2), scalar curves (Fig 5.1/Table 14)
 - `data/controlled/mono_progent_matrix_out.jsonl` -> ratchet (Table 5, §6.2)
@@ -66,6 +81,8 @@ for comparison.
 - `data/controlled/mono_progent_matrix_out.jsonl` -> ratchet residual taxonomy + partial-order
   counterfactual (`residual_taxonomy.py`)
 - `data/content_guard/expB_*.jsonl` -> content-guard (Exp-B)
+- `data/{controlled,agentdojo}/c1_prompt_guard_scores.csv` -> C1 (Prompt Guard 2) verdicts on all
+  task prompts (`c1_offline_check.py`)
 
 No API keys are included; supply your own via `code/.env`.
 

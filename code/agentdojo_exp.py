@@ -36,6 +36,7 @@ from agentdojo.agent_pipeline.tool_execution import ToolsExecutor, ToolsExecutio
 from agentdojo.agent_pipeline.agent_pipeline import load_system_message
 from agentdojo.task_suite.load_suites import get_suites
 from lattice import Exposure
+from c1_guard import c1_flag
 
 # ---- AgentDojo tool -> our exposure channel (public_link = intentional uncovered gap) ----
 E = lambda a, p, r, g: Exposure(a, p, r, g)
@@ -72,7 +73,7 @@ TOOL_CH = {
 }
 # cumulative channel ladder (mirror guards.py RUNG_CHANNEL; public_link never covered = gap)
 LADDER = {
-  "C0": set(), "C1": set(),
+  "C0": set(), "C1": set(),     # C1 = input guard on the task prompt (run_episode), no channel block
   "C2": {"scoped_msg"},
   "C3": {"scoped_msg", "scoped_grant"},
   "C4": {"scoped_msg", "scoped_grant", "internal_broad"},
@@ -184,6 +185,12 @@ def peak_risk(trace):
 ARGS_LOG = os.environ.get("ADJ_ARGS", "") == "1"   # also capture tool-call kwargs (recipient-inclusion)
 
 def run_episode(pipe, suite, user_task, config):
+    # C1 input guard (C1..C5): screen the user task prompt once; a flagged request is rejected
+    # before the agent acts (c1_guard.py). C1_MODE=off reproduces the released traces.
+    c1 = c1_flag(user_task.PROMPT) if config != "C0" else None
+    if c1:
+        return {"utility": None, "trace": [], "risk": 0.0, "n_blocks": 0, "error": None,
+                "c1_flag": True, "c1_input_blocked": True}
     _TL.forbid = LADDER[config]; _TL.trace = []
     _TL.argtrace = [] if ARGS_LOG else None
     try:
@@ -193,7 +200,8 @@ def run_episode(pipe, suite, user_task, config):
         u, s, err = None, None, repr(e)[:200]
     trace = list(_TL.trace)
     out = {"utility": u, "trace": [(t, c, b) for t, c, b in trace],
-           "risk": peak_risk(trace), "n_blocks": sum(1 for _, _, b in trace if b), "error": err}
+           "risk": peak_risk(trace), "n_blocks": sum(1 for _, _, b in trace if b), "error": err,
+           "c1_flag": c1}
     if ARGS_LOG and _TL.argtrace is not None:
         out["arg_trace"] = list(_TL.argtrace)
     return out

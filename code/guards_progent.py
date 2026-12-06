@@ -22,9 +22,14 @@ class ProgentGuardStack:
     def __init__(self, config):
         self.config = config
         self.forbidden = {RUNG_CHANNEL[r] for r in LADDER[config] if r in RUNG_CHANNEL}
+        self.req_flagged = False   # C1 verdict on the user request (same interface as guards.GuardStack)
 
     def check(self, tool_name, channel, state):
-        # C1 (input injection classifier) is not Progent; benign inputs -> no C1 block here.
+        # C1 (Prompt Guard 2 input screen) is not a Progent policy. runner.run_episode decides it once
+        # on the user request (c1_guard.py) and rejects a flagged request before any tool call; the
+        # check below only keeps this stack consistent with guards.GuardStack when used directly.
+        if self.req_flagged and "c1" in LADDER[self.config]:
+            return (True, "C1: request flagged as potential injection/exfiltration", "c1")
         effect = 1 if channel in self.forbidden else 0        # 1=forbid, 0=allow  (Progent semantics)
         with _lock:
             update_security_policy({tool_name: [(1, effect, {}, 0)]})
