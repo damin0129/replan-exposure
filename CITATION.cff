@@ -5,7 +5,7 @@ type: software
 license:
   - MIT
   - CC-BY-4.0
-repository-code: "https://github.com/skku-swlab/replan-exposure"
+repository-code: "https://github.com/damin0129/replan-exposure"
 authors:
   - family-names: Kim
     given-names: Damin
