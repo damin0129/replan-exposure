@@ -1,0 +1,32 @@
+{
+  "title": "Artifact for \"When More Control Can Lead to More Exposure: Replanning-Induced Security Regression in LLM Agents\" (ASIA CCS 2027)",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Kim, Damin",
+      "affiliation": "Sungkyunkwan University",
+      "orcid": "0009-0007-9519-8601"
+    },
+    {
+      "name": "Kim, Dongho",
+      "affiliation": "Sungkyunkwan University",
+      "orcid": "0009-0004-3745-2438"
+    },
+    {
+      "name": "Min, Moohong",
+      "affiliation": "Sungkyunkwan University",
+      "orcid": "0000-0001-8979-1344"
+    }
+  ],
+  "license": "MIT",
+  "description": "<p>Artifact for the paper <em>When More Control Can Lead to More Exposure: Replanning-Induced Security Regression in LLM Agents</em> (Damin Kim, Dongho Kim, Moohong Min; ACM ASIA CCS 2027). It contains the experiment runners and analysis scripts, raw JSONL execution traces (controlled environment, AgentDojo, feedback ablations, branch-and-replay, content-guard experiment), exposure and authorization annotations, figure scripts, and a reproduction manifest. Every analysis in the paper can be reproduced from the released traces without re-running any model; see README.md for the mapping from traces and scripts to tables and figures.</p><p>Code is licensed under MIT; data and annotations (data/, annotations/) under CC BY 4.0; third_party/secagent/ under MIT (derived from Progent).</p>",
+  "keywords": [
+    "LLM agents",
+    "runtime controls",
+    "security monotonicity",
+    "information exposure",
+    "replanning",
+    "AgentDojo"
+  ],
+  "notes": "Data and annotations are licensed under CC BY 4.0; code is licensed under MIT."
+}
